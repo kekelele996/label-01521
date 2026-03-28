@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎰 德州扑克决策训练器</title>
+    
+    <!-- 主样式 (字体已内置到本地) -->
+    <link rel="stylesheet" href="src/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1 class="title">
+                德州扑克决策训练器
+            </h1>
+            <p class="subtitle">提升你的扑克决策能力</p>
+        </header>
+
+        <!-- 主游戏区域 -->
+        <main class="game-area">
+            <!-- 牌桌 -->
+            <div class="poker-table">
+                <!-- 公共牌区域 -->
+                <div class="community-section">
+                    <h3 class="section-label">公共牌</h3>
+                    <div id="community-cards" class="cards-container">
+                        <!-- 公共牌将在这里渲染 -->
+                        <div class="card card-placeholder">?</div>
+                        <div class="card card-placeholder">?</div>
+                        <div class="card card-placeholder">?</div>
+                        <div class="card card-placeholder">?</div>
+                        <div class="card card-placeholder">?</div>
+                    </div>
+                </div>
+
+                <!-- 分隔线 -->
+                <div class="table-divider"></div>
+
+                <!-- 手牌区域 -->
+                <div class="hole-cards-section">
+                    <h3 class="section-label">你的手牌</h3>
+                    <div id="hole-cards" class="cards-container">
+                        <!-- 手牌将在这里渲染 -->
+                        <div class="card card-placeholder">?</div>
+                        <div class="card card-placeholder">?</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏信息面板 -->
+            <div class="info-panel">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">街道</span>
+                        <span id="street-info" class="info-value">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">位置</span>
+                        <span id="position-info" class="info-value">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">底池</span>
+                        <span id="pot-info" class="info-value">- BB</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">有效筹码</span>
+                        <span id="stack-info" class="info-value">- BB</span>
+                    </div>
+                </div>
+                
+                <!-- 对手动作 -->
+                <div class="opponent-action">
+                    <span class="opponent-label">对手动作:</span>
+                    <span id="opponent-action-info" class="opponent-value">等待中...</span>
+                </div>
+            </div>
+
+            <!-- 动作按钮区域 -->
+            <div class="actions-section">
+                <h3 class="section-label">选择你的动作</h3>
+                <div id="action-buttons" class="action-buttons">
+                    <!-- 动作按钮将在这里渲染 -->
+                    <button class="action-btn disabled" disabled>加载中...</button>
+                </div>
+            </div>
+
+            <!-- 新手牌按钮 -->
+            <div class="control-section">
+                <button id="new-hand-btn" class="new-hand-btn">
+                    发新手牌
+                </button>
+            </div>
+        </main>
+
+        <!-- 结果弹窗 -->
+        <div id="result-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>决策分析结果</h2>
+                </div>
+                
+                <div class="modal-body">
+                    <!-- 胜率 + 结果详情 并排显示 -->
+                    <div class="result-top-row">
+                        <!-- 胜率显示 -->
+                        <div class="equity-display">
+                            <div class="equity-circle">
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="equity-bg" cx="50" cy="50" r="45"/>
+                                    <circle id="equity-progress" class="equity-progress" cx="50" cy="50" r="45"/>
+                                </svg>
+                                <div class="equity-value">
+                                    <span id="equity-percent">0</span>%
+                                </div>
+                            </div>
+                            <div class="equity-label">胜率 (Equity)</div>
+                        </div>
+
+                        <!-- 结果详情 -->
+                        <div class="result-details">
+                            <div class="result-row">
+                                <span class="result-label">你的动作</span>
+                                <span id="player-action-result" class="result-value">-</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">当前牌型</span>
+                                <span id="hand-type-result" class="result-value">-</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">推荐动作</span>
+                                <span id="recommended-action-result" class="result-value highlight">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 决策评价 -->
+                    <div id="decision-quality" class="decision-quality">
+                        <!-- 评价将在这里渲染 -->
+                    </div>
+
+                    <!-- 详细解释 -->
+                    <div class="explanation-section">
+                        <h4>💡 策略分析</h4>
+                        <p id="explanation-text">-</p>
+                    </div>
+
+                    <!-- 模拟统计 -->
+                    <div class="simulation-stats">
+                        <div class="stat-item win">
+                            <span class="stat-value" id="win-count">0</span>
+                            <span class="stat-label">胜利</span>
+                        </div>
+                        <div class="stat-item lose">
+                            <span class="stat-value" id="lose-count">0</span>
+                            <span class="stat-label">失败</span>
+                        </div>
+                        <div class="stat-item tie">
+                            <span class="stat-value" id="tie-count">0</span>
+                            <span class="stat-label">平局</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button id="close-modal-btn" class="close-btn">继续训练</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载遮罩 -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="loading-spinner"></div>
+            <p>正在计算胜率...</p>
+        </div>
+    </div>
+
+    <!-- 主脚本 -->
+    <script src="src/js/app.js"></script>
+</body>
+</html>
